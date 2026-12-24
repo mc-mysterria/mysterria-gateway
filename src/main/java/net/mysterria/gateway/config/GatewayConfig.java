@@ -16,6 +16,11 @@ public class GatewayConfig {
     @Bean
     public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
+                // Echo pictures and clips: uploads and checks outlast the global 15s, and a page of thumbnails would eat the
+                // shared rate limit. The API limits uploads per player and per address itself.
+                .route("main-api-media", r -> r.path("/api/media/**")
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 120000)
+                        .uri(mainBackendUrl))
                 .route("main-api", r -> r.path("/api/**")
                         .filters(f -> f
                                 .stripPrefix(0)

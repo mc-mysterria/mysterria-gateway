@@ -1,11 +1,14 @@
 package net.mysterria.gateway.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.config.HttpClientCustomizer;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.gateway.support.RouteMetadataUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.time.Duration;
 
 @Configuration
 public class GatewayConfig {
@@ -31,6 +34,12 @@ public class GatewayConfig {
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 60000)
                         .uri(mainBackendUrl))
                 .build();
+    }
+
+    // Docker lets names live for 10 minutes, so after an API deploy the old container's address stayed in use that long.
+    @Bean
+    public HttpClientCustomizer shortDnsCache() {
+        return client -> client.resolver(spec -> spec.cacheMaxTimeToLive(Duration.ofSeconds(5)));
     }
 
     @Bean
